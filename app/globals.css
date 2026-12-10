@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --brand: #303e4e;
+  --accent: #415a77;
+  --bg: #ffffff;
+  --fg: #1b263b;
+  --muted: #f4f5f6;
+  --border: #d3d6d8;
+  --surface: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0f1620;
+    --fg: #e6ebf1;
+    --muted: #17202b;
+    --border: #2c3a4a;
+    --surface: #141c26;
   }
 }
 
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5;
+  }
+  .label {
+    @apply text-sm font-medium;
+  }
+  .hint {
+    @apply mt-0.5 text-xs opacity-60;
+  }
+  .input {
+    @apply block w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/30;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold transition-colors hover:bg-[var(--muted)] disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply border-transparent bg-[var(--brand)] text-white hover:bg-[var(--accent)];
+  }
+  .btn-ghost {
+    @apply border-transparent;
+  }
+  .plantilla {
+    @apply flex cursor-pointer flex-col rounded-lg border border-[var(--border)] px-3 py-2 text-sm transition-colors hover:border-[var(--accent)];
+  }
+  .plantilla.is-active {
+    @apply border-[var(--brand)] bg-[var(--brand)] text-white;
+  }
+  .plantilla.is-disabled {
+    @apply cursor-not-allowed opacity-50 hover:border-[var(--border)];
+  }
+  .plantilla:has(input:focus-visible) {
+    @apply ring-2 ring-[var(--accent)];
+  }
 }

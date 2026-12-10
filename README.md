@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Generador de mailing · EDUCON
 
-## Getting Started
+La historia completa del proyecto (concepción, diseño, desarrollo y pruebas) está en [`docs/PROYECTO.md`](docs/PROYECTO.md).
 
-First, run the development server:
+Genera el correo de un programa de Educación Continuada (Universidad El Bosque) a partir de la URL pública del programa. Descarga un ZIP con el `.html` (para el ESP) y el `.txt` (versión texto plano).
+
+## Uso
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Elige la plantilla: **Default**, **Kids**, **Salud** o **Senior**.
+2. Pega la URL del programa, p. ej. `https://www.unbosque.edu.co/educacion-continua/curso/…`, y pulsa **Generar correo**.
+3. Revisa los avisos y corrige los datos en el formulario; la vista previa se actualiza en vivo (Escritorio 600 px / Móvil 375 px).
+4. **Copiar para pegar en el correo** y pegar con Ctrl/Cmd+V en el cuerpo de un correo nuevo. También están **Descargar ZIP (HTML + TXT)** y **Copiar código HTML**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Pegar en Gmail y Outlook web
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Gmail:** se pega tal cual.
+- **Outlook web:** por defecto pega con *Combinar formato*, que cambia fuentes, tamaños y colores a Aptos 12 pt en negro. Después de pegar, en el botón **(Ctrl)** que aparece abajo elige **Mantener formato de origen**. Para no repetirlo en cada correo, en ese mismo menú está *Establecer como Pegar predeterminado*.
+- La plantilla está hecha para sobrevivir al pegado: todo el estilo va inline, los botones llevan el fondo en la celda (`<td>`), los textos van en `<td>` + `<span>` y lo responsive no depende del `<head>` (contenedor con `max-width`, columnas en %). Al pegar no llegan el `<head>` ni los comentarios condicionales.
+- **Modo oscuro:** el contenedor y cada celda blanca llevan `bgcolor="#FFFFFF"` y hay `color-scheme: light only`. Aun así, la app de Gmail en el celular y el modo oscuro de Outlook pueden invertir colores; eso no se puede impedir del todo desde el HTML.
 
-## Learn More
+## Variables de entorno
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Origen público (dominio de Vercel) desde donde el correo carga logos e íconos (`/mail/default/*.png`). Si falta, se usa el origen del navegador. **Configúrala en Vercel** para que el HTML descargado apunte al dominio de producción. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estructura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/api/programa/route.ts` — POST `{ url }` → datos extraídos + avisos.
+- `lib/scrape.ts` — extracción con cheerio (ver tabla abajo).
+- `lib/templates/index.ts` — registro de plantillas del selector (`render` HTML + `renderText` TXT).
+- `lib/templates/mailing/html.ts` — estructura única del correo: fondo blanco (exterior y contenedor), tablas, máximo 600 px, todo el estilo inline y pensado para pegarse en el redactor (ver arriba).
+- `lib/templates/temas.ts` — look & feel por categoría (colores, logo, negrita del botón secundario). **Agregar una categoría = un tema nuevo + su carpeta de PNG.**
+- `public/mail/<tema>/` — PNG @2x exportados de Figma (los clientes de correo no muestran SVG), mismos nombres de archivo en cada tema.
+- `public/mail/default/` — nodos del frame `4123:1217`:
+  `logo-header` 4123:1220 · `ic-facebook` 4123:1325 · `ic-instagram` 4123:1328 · `ic-youtube` 4123:1331 · `ic-linkedin` 4123:1336 ·
+  `ic-modalidad` 4123:1246 · `ic-calendario` 4123:1251 · `ic-reloj` 4123:1271 · `ic-whatsapp` 4123:1239 · `ic-correo` 4124:1474 · `ic-reloj-contacto` 4123:1461.
+- `public/mail/salud/` — frame `4130:1485`. El logo y las redes se recortan del export del header (`4130:1494`) porque sus nodos exportan con fondo blanco; los íconos de datos y contacto son `4130:1521`, `1526`, `1531`, `1553`, `1558`, `1563`.
+- `public/mail/kids/` — frame `4130:1642`. Logo y redes recortados del export del header (`4130:1651`); íconos `4130:1678`, `1683`, `1688`, `1710`, `1715`, `1720`.
+- `public/mail/senior/` — frame `4130:1819`. Logo (recortado a 364×42 para no cortar la "r") y redes del export del header (`4130:1828`); íconos `4130:1879`, `1884`, `1889`, `1911`, `1916`, `1921`.
+  En todos los temas los íconos traen el fondo opaco de su tarjeta (blanco o `#F9F9F8`); si cambia el fondo en la plantilla, hay que volver a exportarlos.
 
-## Deploy on Vercel
+## De dónde sale cada dato
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Campo | Fuente en la página |
+|---|---|
+| Título | `h1` sin el prefijo "Curso:" / `og:title` |
+| Descripción | `meta[name=description]` |
+| Banner | `picture source[media="(min-width: 1440px)"]` del hero / `og:image` |
+| Modalidad | `p.coh-paragraph.title-tag` (etiqueta encima del título) |
+| Inicio | tarjeta "Inicio de clases" / "Inicia" / "Clases" |
+| Horario | tarjeta "Horarios de clases" (se quita la línea "NN horas") |
+| Inversión COP | tarjeta "Inversión COP" |
+| Inscripción | enlace "Inscribirme…" hacia artemisa (forzado a https) |
+| Video ("Conoce más del programa") | `.coh-video video.coh-video-inner[src]` (YouTube, video o short; sin `?feature=`); si falta, el botón va a la página del programa con aviso |
+| WhatsApp y correo | tarjeta `.card-adviser` del **Asistente Profesional** (teléfono junto a `.card-adviser__link-whatsapp`, `a[href^=mailto:]`); si falta, datos por defecto con aviso |
+| Horario de atención | valor fijo del diseño (editable) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+El sitio (Drupal + Akamai) responde `Access denied.` si la petición no lleva User-Agent de navegador, por eso la extracción corre en el servidor.
+
+## Pendiente
+
+- Prueba de envío real (Gmail, Outlook desktop, Apple Mail).
