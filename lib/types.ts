@@ -19,6 +19,8 @@ export type ProgramaData = {
   urlPrograma: string;
   /** Video de YouTube del programa; destino de "Conoce más del programa". */
   urlVideo: string;
+  /** PDF del brochure; si está vacío no se muestra «Descarga el brochure». */
+  urlBrochure: string;
   enlaceInscripcion: string;
   contacto: Contacto;
 };

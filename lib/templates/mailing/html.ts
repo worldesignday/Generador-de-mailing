@@ -96,12 +96,13 @@ function celdaDato(
   etiqueta: string,
   valorHtml: string,
   sep: boolean,
-  etiquetaColor: string
+  etiquetaColor: string,
+  ancho = "33%"
 ): string {
   const borde = sep ? `border-left:1px solid ${C.borde};` : "";
   const et: Tipo = { tamano: 13, alto: 16, color: etiquetaColor, negrita: true };
   const va: Tipo = { tamano: 14, alto: 17, color: C.gris };
-  return `<td width="33%" valign="top" align="center" bgcolor="${fondo}" style="${borde}background-color:${fondo};padding:13px 8px 13px 8px;">
+  return `<td width="${ancho}" valign="top" align="center" bgcolor="${fondo}" style="${borde}background-color:${fondo};padding:13px 8px 13px 8px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
     <tr><td align="center" style="padding:0 0 5px 0;"><img src="${icono}" width="24" height="24" alt="" style="display:block;border:0;margin:0 auto;width:24px;height:24px;"></td></tr>
     <tr><td align="center" style="${fuente(et)}padding:0 0 3px 0;">${span(et, etiqueta)}</td></tr>
@@ -125,14 +126,17 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
 
   const wa = d.contacto.whatsapp.replace(/\D/g, "");
   const waHref = wa ? `https://wa.me/${wa.length === 10 ? "57" + wa : wa}` : "";
+  // Celular colombiano de 10 dígitos como en el diseño: 317 399 0843.
+  const waTexto = wa.length === 10 ? `${wa.slice(0, 3)} ${wa.slice(3, 6)} ${wa.slice(6)}` : d.contacto.whatsapp.trim();
   const correo = d.contacto.correo.trim();
-  // El correo no cabe en una columna de 183 px: se parte antes de la arroba, como en el diseño.
+  // Columna de ~270 px: el correo cabe entero; <wbr> deja partirlo en la arroba si la pantalla es angosta.
   const correoHtml = correo.includes("@")
-    ? `${escapeHtml(correo.split("@")[0])}<br>@${escapeHtml(correo.split("@").slice(1).join("@"))}`
+    ? `${escapeHtml(correo.split("@")[0])}<wbr>@${escapeHtml(correo.split("@").slice(1).join("@"))}`
     : escapeHtml(correo);
+  // Enlaces de contacto en negrita y subrayados, como en el diseño.
   const link = (href: string, html: string, t: Tipo) =>
     href
-      ? `<a href="${hrefSeguro(href)}" target="_blank" style="${fuente(t)}text-decoration:none;">${span(t, html)}</a>`
+      ? `<a href="${hrefSeguro(href)}" target="_blank" style="${fuente(t)}text-decoration:underline;"><span style="${fuente(t)}text-decoration:underline;">${html}</span></a>`
       : span(t, html);
 
   const tTitulo: Tipo = { tamano: 26, alto: 32, color: C.titulo, negrita: true };
@@ -142,7 +146,13 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
   const tCupos: Tipo = { tamano: 16, alto: 20, color: C.cupos, negrita: true };
   const tFooter: Tipo = { tamano: 13, alto: 16, color: C.tinta };
   const tWa: Tipo = { tamano: 14, alto: 17, color: C.enlaceContacto, negrita: true };
-  const tCorreo: Tipo = { tamano: 14, alto: 17, color: C.gris };
+  const tCorreo: Tipo = { tamano: 14, alto: 17, color: C.enlaceContacto, negrita: true };
+
+  // «Conoce más» relleno y «Descarga el brochure» con borde, lado a lado (mailing de referencia
+  // actualizacion-derecho-civil-familia). Sin brochure queda solo «Conoce más».
+  const brochure = d.urlBrochure.trim();
+  const btnConoce = boton({ href: d.urlVideo || d.urlPrograma, texto: "Conoce más del programa", ancho: 240, alto: 46, fondo: C.inversion, color: BLANCO, borde: C.inversion, tamano: 16, negrita: tema.conoceNegrita, radio: 8 });
+  const btnBrochure = boton({ href: brochure, texto: "Descarga el brochure", ancho: 240, alto: 46, fondo: BLANCO, color: C.conoceTexto, borde: C.bordeBoton, tamano: 16, negrita: tema.conoceNegrita, radio: 8 });
 
   // Bloque inversión/cupos: dos columnas al 50 % con alto fijo. No se apilan en móvil: sin media
   // queries una columna apilada no puede pasar de su max-width; al 50 % caben ambas (≈160 px a 375).
@@ -172,6 +182,8 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
   a[x-apple-data-detectors]{color:inherit !important;text-decoration:none !important;}
   @media only screen and (max-width:599px){
     .px{padding-left:16px !important;padding-right:16px !important;}
+    .stack{display:block !important;width:100% !important;box-sizing:border-box;padding-left:0 !important;padding-right:0 !important;}
+    .btn-gap{padding-top:12px !important;}
   }
 </style>
 </head>
@@ -252,8 +264,17 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
       : ""
   }
   <tr>
-    <td align="center" bgcolor="${BLANCO}" style="background-color:${BLANCO};padding:12px 25px 0 25px;">
-      ${boton({ href: d.urlVideo || d.urlPrograma, texto: "Conoce más del programa", ancho: 260, alto: 46, fondo: BLANCO, color: C.conoceTexto, borde: C.bordeBoton, tamano: 16, negrita: tema.conoceNegrita, radio: 8, nowrap: true })}
+    <td class="px" align="center" bgcolor="${BLANCO}" style="background-color:${BLANCO};padding:12px 25px 0 25px;">
+      ${
+        brochure
+          ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="stack" width="50%" align="center" valign="top" style="padding:0 6px 0 0;">${btnConoce}</td>
+          <td class="stack btn-gap" width="50%" align="center" valign="top" style="padding:0 0 0 6px;">${btnBrochure}</td>
+        </tr>
+      </table>`
+          : btnConoce
+      }
     </td>
   </tr>
 
@@ -285,9 +306,8 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
     <td class="px" bgcolor="${BLANCO}" style="background-color:${BLANCO};padding:24px 25px 0 25px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.fondoContacto}" style="background-color:${C.fondoContacto};border:1px solid ${C.borde};border-radius:10px;border-collapse:separate;">
         <tr>
-          ${celdaDato(C, C.fondoContacto, img("ic-whatsapp"), "WhatsApp", link(waHref, escapeHtml(d.contacto.whatsapp), tWa), false, C.etiquetaContacto)}
-          ${celdaDato(C, C.fondoContacto, img("ic-correo"), "Correo Electrónico", link(correo ? `mailto:${correo}` : "", correoHtml, tCorreo), true, C.etiquetaContacto)}
-          ${celdaDato(C, C.fondoContacto, img("ic-reloj-contacto"), "Horario de atención", textoHtml(d.contacto.horarioAtencion), true, C.etiquetaContacto)}
+          ${celdaDato(C, C.fondoContacto, img("ic-correo"), "Correo Electrónico", link(correo ? `mailto:${correo}` : "", correoHtml, tCorreo), false, C.etiquetaContacto, "50%")}
+          ${celdaDato(C, C.fondoContacto, img(tema.id === "default" ? "ic-whatsapp-verde" : "ic-whatsapp"), "WhatsApp", link(waHref, escapeHtml(waTexto), tWa), true, C.etiquetaContacto, "50%")}
         </tr>
       </table>
     </td>

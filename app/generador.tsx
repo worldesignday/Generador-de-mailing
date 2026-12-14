@@ -187,15 +187,15 @@ export default function Generador() {
                 onChange={set("urlVideo")}
                 placeholder="Si queda vacío, el botón lleva a la página del programa"
               />
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Campo label="WhatsApp" value={data.contacto.whatsapp} onChange={setContacto("whatsapp")} />
+              <Campo
+                label="Brochure (PDF)"
+                value={data.urlBrochure}
+                onChange={set("urlBrochure")}
+                placeholder="Si queda vacío, no se muestra «Descarga el brochure»"
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Campo label="Correo" value={data.contacto.correo} onChange={setContacto("correo")} />
-                <Campo
-                  label="Horario de atención"
-                  value={data.contacto.horarioAtencion}
-                  onChange={setContacto("horarioAtencion")}
-                  multiline
-                />
+                <Campo label="WhatsApp" value={data.contacto.whatsapp} onChange={setContacto("whatsapp")} />
               </div>
               <Campo label="Nombre del archivo" value={baseName} onChange={(v) => setBaseName(v.replace(/[^\w-]+/g, "-"))} />
             </section>

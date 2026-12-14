@@ -18,15 +18,15 @@ export function renderMailingText(d: ProgramaData): string {
 
   l.push(`Quiero inscribirme: ${d.enlaceInscripcion || d.urlPrograma}`);
   l.push(`Conoce más del programa: ${d.urlVideo || d.urlPrograma}`);
+  if (d.urlBrochure.trim()) l.push(`Descarga el brochure: ${d.urlBrochure.trim()}`);
   if (d.urlVideo) l.push(`Página del programa: ${d.urlPrograma}`);
   l.push("");
 
-  const { whatsapp, correo, horarioAtencion } = d.contacto;
-  if (whatsapp || correo || horarioAtencion) {
+  const { whatsapp, correo } = d.contacto;
+  if (whatsapp || correo) {
     l.push("Contacto");
-    push("WhatsApp", whatsapp);
     push("Correo electrónico", correo);
-    push("Horario de atención", horarioAtencion);
+    push("WhatsApp", whatsapp);
     l.push("");
   }
 

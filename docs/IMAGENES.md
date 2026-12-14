@@ -67,4 +67,4 @@ Subidas a la biblioteca de medios (https://www.unbosque.edu.co/media/add/image) 
 | `ic-youtube.png` | https://www.unbosque.edu.co/sites/default/files/2026-12/ic-youtube_2.png |
 | `logo-header.png` | https://www.unbosque.edu.co/sites/default/files/2026-12/logo-header_0.png |
 
-`ic-whatsapp-verde.png` (default) está subido, pero la plantilla no lo usa.
+`ic-whatsapp-verde.png` es el ícono de WhatsApp de la tarjeta de contacto en default; las demás categorías usan su `ic-whatsapp.png`.

@@ -122,6 +122,14 @@ export function parsePrograma(html: string, urlPrograma: string): ScrapeResult {
     }
   });
 
+  // Brochure: enlace rápido <a class="coh-link quick-link" href="…-brochure.pdf"> Brochure </a>.
+  let urlBrochure = "";
+  $("a[href]").each((_, a) => {
+    if (urlBrochure) return;
+    const href = $(a).attr("href") ?? "";
+    if (/brochure/i.test(limpiar($(a).text())) && /\.pdf(\?|#|$)/i.test(href)) urlBrochure = abs(href);
+  });
+
   // Contacto: tarjeta del asistente asignado al programa
   // (<div class="card-adviser"> <p>Asistente Profesional</p> <h3>Nombre</h3> <p>317… <a class="card-adviser__link-whatsapp"></a></p> <a href="mailto:…">).
   const asesores = $(".card-adviser").filter((_, el) => /asistente/i.test($(el).text()));
@@ -143,6 +151,7 @@ export function parsePrograma(html: string, urlPrograma: string): ScrapeResult {
     inversionUsd: tarjeta("inversión usd", "inversion usd"),
     urlPrograma,
     urlVideo,
+    urlBrochure,
     enlaceInscripcion: enlaceInscripcion || urlPrograma,
     contacto: {
       whatsapp: whatsapp || CONTACTO_DEFAULT.whatsapp,
@@ -170,6 +179,9 @@ export function parsePrograma(html: string, urlPrograma: string): ScrapeResult {
 
   if (!urlVideo) {
     warnings.push("No se encontró el video de YouTube; «Conoce más del programa» apunta a la página del programa.");
+  }
+  if (!urlBrochure) {
+    warnings.push("No se encontró el brochure; el correo no lleva el botón «Descarga el brochure».");
   }
   if (!whatsapp || !correo) {
     warnings.push("No se encontró el Asistente Profesional del programa; el contacto usa los datos por defecto de Educación Continuada.");
