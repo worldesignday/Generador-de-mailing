@@ -317,7 +317,7 @@ export function renderMailing(d: ProgramaData, tema: Tema): string {
   <tr>
     <td class="px" align="center" bgcolor="${BLANCO}" style="background-color:${BLANCO};padding:43px 25px 40px 25px;${fuente(tFooter)}text-align:center;">
       ${span({ ...tFooter, negrita: true }, "División de Educación Continuada:")}<br>
-      ${span(tFooter, "Carrera 7b Bis # 132 - 28 HUB iEX - Segundo piso.<br>Conmutador: 6489000 Ext.: 3934 - 3935 - 1210<br>Vigilada Mineducación")}
+      ${span(tFooter, "Carrera 7b Bis # 132 - 28 HUB iEX - Segundo piso.<br>Conmutador: 6489000 Ext.: 2638 - 1443<br>Vigilada Mineducación")}
     </td>
   </tr>
 

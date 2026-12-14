@@ -33,7 +33,7 @@ export function renderMailingText(d: ProgramaData): string {
   l.push(
     "División de Educación Continuada",
     "Carrera 7b Bis # 132 - 28 HUB iEX - Segundo piso.",
-    "Conmutador: 6489000 Ext.: 3934 - 3935 - 1210",
+    "Conmutador: 6489000 Ext.: 2638 - 1443",
     "Universidad El Bosque · Vigilada Mineducación"
   );
   return l.join("\n") + "\n";
